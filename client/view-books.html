@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Books | E-Book Store</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-premium">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <span class="brand-mark"><i class="fas fa-book-open" aria-hidden="true"></i></span>
+        <span>E-Book Store</span>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav me-auto ms-lg-4">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="dashboard.html">Explore Catalog</a></li>
+          <li class="nav-item"><a class="nav-link active" href="view-books.html">All Books</a></li>
+        </ul>
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-1" id="authNavLinks"></ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container my-5 flex-grow-1">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <div>
+        <div class="section-kicker">Store Inventory</div>
+        <h1 class="h2 fw-bold m-0">Complete Books Catalog</h1>
+      </div>
+      <a href="add-book.html" class="btn btn-primary-custom" id="addBookBtn">
+        <i class="fas fa-plus" aria-hidden="true"></i> Add New Book
+      </a>
+    </div>
+
+    <div class="row" id="bookList"></div>
+  </main>
+
+  <dialog id="editDialog" class="app-dialog" closedby="any" aria-labelledby="editDialogTitle">
+    <div class="dialog-inner">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 fw-bold m-0" id="editDialogTitle">Edit Book</h1>
+        <button type="button" class="btn-close" onclick="closeEditModal()" aria-label="Close modal"></button>
+      </div>
+
+      <form onsubmit="saveEdit(event)">
+        <div class="mb-3">
+          <label for="editTitle" class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
+          <input type="text" id="editTitle" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label for="editAuthor" class="form-label fw-semibold">Author <span class="text-danger">*</span></label>
+          <input type="text" id="editAuthor" class="form-control" required>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label for="editCategory" class="form-label fw-semibold">Category</label>
+            <select id="editCategory" class="form-select"></select>
+          </div>
+          <div class="col-md-6">
+            <label for="editPrice" class="form-label fw-semibold">Price ($) <span class="text-danger">*</span></label>
+            <input type="number" step="0.01" min="0" id="editPrice" class="form-control" required>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label for="editImage" class="form-label fw-semibold">Cover Image URL</label>
+          <input type="text" id="editImage" class="form-control" placeholder="https://...">
+        </div>
+        <div class="mb-3">
+          <label for="editPdfUrl" class="form-label fw-semibold">PDF Filename</label>
+          <input type="text" id="editPdfUrl" class="form-control" placeholder="e.g. pythonbook.pdf">
+        </div>
+        <div class="mb-4">
+          <label for="editDescription" class="form-label fw-semibold">Description</label>
+          <textarea id="editDescription" class="form-control" rows="3"></textarea>
+        </div>
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-outline-custom" onclick="closeEditModal()">Cancel</button>
+          <button type="submit" id="saveEditBtn" class="btn btn-primary-custom">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <footer class="site-footer py-4">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center small">
+      <span>&copy; 2026 E-Book Store. All Rights Reserved.</span>
+      <a href="dashboard.html">Explore Catalog</a>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="script.js"></script>
+  <script>
+    const bookListEl = document.getElementById("bookList");
+    const editDialog = document.getElementById("editDialog");
+    let currentEditId = null;
+    let viewBooksCache = [];
+
+    async function loadBooks() {
+      bookListEl.innerHTML = renderLoadingState("Loading books list...");
+      try {
+        const [books, categories] = await Promise.all([
+          apiFetch("/api/books"),
+          fetchCategoriesList().catch(() => [])
+        ]);
+
+        viewBooksCache = Array.isArray(books) ? books : [];
+        const isAdmin = isAdminUser();
+        if (!isAdmin) document.getElementById("addBookBtn").style.display = "none";
+
+        const names = new Set(categories.map(c => c.name));
+        viewBooksCache.forEach(b => { if (b.category) names.add(b.category); });
+        document.getElementById("editCategory").innerHTML =
+          Array.from(names).sort().map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("") ||
+          `<option value="General">General</option>`;
+
+        if (viewBooksCache.length === 0) {
+          bookListEl.innerHTML = renderEmptyState("No books in inventory", "Add books from the Admin Dashboard.", "fa-book");
+          return;
+        }
+
+        const fallbackImg = "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=500";
+        bookListEl.innerHTML = viewBooksCache.map(book => `
+          <div class="col-sm-6 col-lg-4 col-xl-3 mb-4">
+            <article class="book-card">
+              <div class="book-cover-wrap">
+                <span class="book-category-tag">${escapeHtml(book.category || "General")}</span>
+                <img src="${escapeHtml(book.image || fallbackImg)}" class="book-cover-img" alt="${escapeHtml(book.title)} cover" onerror="this.src='${fallbackImg}'">
+              </div>
+              <div class="book-card-body">
+                <h2 class="book-title h5">${escapeHtml(book.title)}</h2>
+                <p class="book-author">By ${escapeHtml(book.author)}</p>
+                ${renderBookRatingHTML(book)}
+                <div class="book-price">${formatPrice(book.price)}</div>
+                <div class="book-card-footer mt-auto">
+                  <a href="book-details.html?id=${book.id}" class="btn btn-sm btn-outline-custom w-100">Details</a>
+                  ${isAdmin ? `
+                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="openEditModalById(${book.id})" title="Edit"><i class="fas fa-edit"></i></button>
+                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteBook(${book.id})" title="Delete"><i class="fas fa-trash"></i></button>
+                  ` : `
+                    <button type="button" class="btn btn-sm btn-primary-custom w-100" onclick="buyBook(${book.id})">Buy Now</button>
+                  `}
+                </div>
+              </div>
+            </article>
+          </div>
+        `).join("");
+      } catch (err) {
+        bookListEl.innerHTML = `<div class="col-12"><div class="alert alert-danger text-center mb-0">Failed to load books: ${escapeHtml(err.message)}</div></div>`;
+      }
+    }
+
+    async function deleteBook(id) {
+      if (!confirm("Are you sure you want to delete this book?")) return;
+      try {
+        await apiFetch(`/api/books/${id}`, { method: "DELETE" });
+        showToast("Book deleted successfully", "success");
+        loadBooks();
+      } catch (err) {
+        showToast(err.message || "Could not delete book", "error");
+      }
+    }
+
+    function openEditModalById(id) {
+      const book = viewBooksCache.find(b => b.id == id);
+      if (!book) return showToast("Book record not found.", "error");
+      currentEditId = book.id;
+      document.getElementById("editTitle").value = book.title || "";
+      document.getElementById("editAuthor").value = book.author || "";
+      document.getElementById("editCategory").value = book.category || "General";
+      document.getElementById("editPrice").value = book.price ?? 0;
+      document.getElementById("editImage").value = book.image || "";
+      document.getElementById("editPdfUrl").value = book.pdf_url || "";
+      document.getElementById("editDescription").value = book.description || "";
+      editDialog.showModal();
+    }
+
+    function closeEditModal() {
+      currentEditId = null;
+      editDialog.close();
+    }
+
+    async function saveEdit(e) {
+      e.preventDefault();
+      const payload = {
+        title: document.getElementById("editTitle").value.trim(),
+        author: document.getElementById("editAuthor").value.trim(),
+        category: document.getElementById("editCategory").value,
+        price: parseFloat(document.getElementById("editPrice").value),
+        image: document.getElementById("editImage").value.trim(),
+        pdf_url: document.getElementById("editPdfUrl").value.trim(),
+        description: document.getElementById("editDescription").value.trim()
+      };
+
+      try {
+        await apiFetch(`/api/books/${currentEditId}`, {
+          method: "PUT",
+          body: JSON.stringify(payload)
+        });
+        showToast("Book updated successfully", "success");
+        closeEditModal();
+        loadBooks();
+      } catch (err) {
+        showToast(err.message || "Failed to save changes", "error");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadBooks);
+  </script>
+</body>
+</html>

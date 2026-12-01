@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | E-Book Store</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- TOP NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-premium">
+    <div class="container-fluid px-lg-4">
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" class="btn btn-outline-custom btn-sm d-lg-none" onclick="toggleAdminSidebar()" aria-label="Toggle Admin Menu">
+          <i class="fas fa-bars" aria-hidden="true"></i>
+        </button>
+        <a class="navbar-brand" href="admin.html">
+          <span class="brand-mark"><i class="fas fa-user-shield" aria-hidden="true"></i></span>
+          <span>Admin Dashboard</span>
+        </a>
+      </div>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav me-auto ms-lg-4">
+          <li class="nav-item"><a class="nav-link" href="index.html">Storefront Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="dashboard.html">Catalog View</a></li>
+        </ul>
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-1" id="authNavLinks"></ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ADMIN SHELL WITH SIDEBAR -->
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="adminSidebar" aria-label="Admin sections">
+      <div class="admin-sidebar-heading">Analytics</div>
+      <button type="button" class="admin-nav-btn active" onclick="switchAdminSection('overview', this)">
+        <i class="fas fa-chart-pie" aria-hidden="true"></i> Dashboard Overview
+      </button>
+
+      <div class="admin-sidebar-heading">Catalog &amp; Files</div>
+      <button type="button" class="admin-nav-btn" onclick="switchAdminSection('books', this)">
+        <i class="fas fa-book" aria-hidden="true"></i> Book Management
+      </button>
+      <button type="button" class="admin-nav-btn" onclick="switchAdminSection('categories', this)">
+        <i class="fas fa-tags" aria-hidden="true"></i> Category Management
+      </button>
+      <button type="button" class="admin-nav-btn" onclick="switchAdminSection('pdfs', this)">
+        <i class="fas fa-file-pdf" aria-hidden="true"></i> PDF Management
+      </button>
+
+      <div class="admin-sidebar-heading">Operations</div>
+      <button type="button" class="admin-nav-btn" onclick="switchAdminSection('purchases', this)">
+        <i class="fas fa-receipt" aria-hidden="true"></i> Purchase History
+      </button>
+      <button type="button" class="admin-nav-btn" onclick="switchAdminSection('users', this)">
+        <i class="fas fa-users" aria-hidden="true"></i> User Management
+      </button>
+
+      <div class="mt-auto pt-4 px-2">
+        <div class="p-3 rounded-3 bg-white bg-opacity-10 small">
+          <div class="fw-bold text-white mb-1"><i class="fas fa-shield-alt text-warning me-1" aria-hidden="true"></i> Admin Role Active</div>
+          <div class="text-light opacity-75" style="font-size:0.78rem;">Admins have full book, user, category &amp; PDF read/download access. Purchasing is disabled for admin accounts.</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <!-- ==================== SECTION 1: OVERVIEW ==================== -->
+      <section id="sec-overview" class="admin-section active">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+          <div>
+            <div class="section-kicker">Store Intelligence</div>
+            <h1 class="h3 fw-bold m-0">Dashboard Overview</h1>
+          </div>
+          <button type="button" class="btn btn-primary-custom" onclick="openBookModal()">
+            <i class="fas fa-plus" aria-hidden="true"></i> Add New Book
+          </button>
+        </div>
+
+        <div class="row g-4 mb-4">
+          <div class="col-sm-6 col-xl-3">
+            <div class="stat-box">
+              <div class="stat-icon blue"><i class="fas fa-book" aria-hidden="true"></i></div>
+              <div>
+                <div class="stat-val" id="statBooks">0</div>
+                <div class="stat-label">Total Books</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="stat-box">
+              <div class="stat-icon green"><i class="fas fa-users" aria-hidden="true"></i></div>
+              <div>
+                <div class="stat-val" id="statUsers">0</div>
+                <div class="stat-label">Total Users</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="stat-box">
+              <div class="stat-icon purple"><i class="fas fa-shopping-bag" aria-hidden="true"></i></div>
+              <div>
+                <div class="stat-val" id="statOrders">0</div>
+                <div class="stat-label">Total Purchases</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="stat-box">
+              <div class="stat-icon orange"><i class="fas fa-dollar-sign" aria-hidden="true"></i></div>
+              <div>
+                <div class="stat-val" id="statRevenue">$0.00</div>
+                <div class="stat-label">Total Revenue</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-7">
+            <div class="surface-card overflow-hidden h-100">
+              <div class="p-3 px-4 border-bottom bg-white d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold m-0"><i class="fas fa-receipt text-success me-2" aria-hidden="true"></i>Recent Purchases</h2>
+                <button type="button" class="btn btn-outline-custom btn-sm" onclick="switchAdminSection('purchases')">View All</button>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-hover align-middle m-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th class="ps-3">Order</th>
+                      <th>Reader</th>
+                      <th>Book</th>
+                      <th>Amount</th>
+                      <th>Date</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overviewRecentPurchases">
+                    <tr><td colspan="5" class="text-center py-4 text-muted">Loading...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-5">
+            <div class="surface-card overflow-hidden h-100">
+              <div class="p-3 px-4 border-bottom bg-white d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold m-0"><i class="fas fa-user-clock text-primary me-2" aria-hidden="true"></i>Recent Users</h2>
+                <button type="button" class="btn btn-outline-custom btn-sm" onclick="switchAdminSection('users')">View All</button>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-hover align-middle m-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th class="ps-3">Name</th>
+                      <th>Role</th>
+                      <th>Joined</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overviewRecentUsers">
+                    <tr><td colspan="3" class="text-center py-4 text-muted">Loading...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 2: BOOK MANAGEMENT ==================== -->
+      <section id="sec-books" class="admin-section">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+          <div>
+            <div class="section-kicker">Inventory CRUD</div>
+            <h1 class="h3 fw-bold m-0">Book Management</h1>
+          </div>
+          <button type="button" class="btn btn-primary-custom" onclick="openBookModal()">
+            <i class="fas fa-plus" aria-hidden="true"></i> Add New Book
+          </button>
+        </div>
+
+        <div class="surface-card p-3 mb-4">
+          <div class="row g-2 align-items-center">
+            <div class="col-md-5">
+              <label for="adminBookSearch" class="visually-hidden">Search books</label>
+              <input type="search" id="adminBookSearch" class="form-control" placeholder="Search by title, author, or PDF filename..." oninput="renderAdminBooksTable()">
+            </div>
+            <div class="col-md-4">
+              <label for="adminBookCategoryFilter" class="visually-hidden">Filter by category</label>
+              <select id="adminBookCategoryFilter" class="form-select" onchange="renderAdminBooksTable()">
+                <option value="All">All Categories</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label for="adminBookStatusFilter" class="visually-hidden">Filter by status</label>
+              <select id="adminBookStatusFilter" class="form-select" onchange="renderAdminBooksTable()">
+                <option value="all">All Statuses</option>
+                <option value="active">Active Only</option>
+                <option value="inactive">Inactive Only</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface-card overflow-hidden">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle m-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-3">ID</th>
+                  <th>Cover</th>
+                  <th>Title &amp; Author</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Sales</th>
+                  <th>PDF Status</th>
+                  <th class="pe-3 text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminBooksTable">
+                <tr><td colspan="8" class="text-center py-4 text-muted">Loading inventory...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 3: CATEGORY MANAGEMENT ==================== -->
+      <section id="sec-categories" class="admin-section">
+        <div class="mb-4">
+          <div class="section-kicker">Taxonomy</div>
+          <h1 class="h3 fw-bold m-0">Category Management</h1>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-4">
+            <div class="surface-card p-4">
+              <h2 class="h5 fw-bold mb-3">Add Category</h2>
+              <form onsubmit="handleAddCategory(event)">
+                <div class="mb-3">
+                  <label for="newCategoryName" class="form-label fw-semibold">Category Name <span class="text-danger">*</span></label>
+                  <input type="text" id="newCategoryName" class="form-control" placeholder="e.g. Data Science" required>
+                </div>
+                <button type="submit" id="addCategoryBtn" class="btn btn-primary-custom w-100">
+                  <i class="fas fa-plus" aria-hidden="true"></i> Create Category
+                </button>
+              </form>
+            </div>
+          </div>
+          <div class="col-lg-8">
+            <div class="surface-card overflow-hidden">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle m-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th class="ps-3">ID</th>
+                      <th>Category Name</th>
+                      <th>Slug</th>
+                      <th>Active Books</th>
+                      <th class="pe-3 text-end">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminCategoriesTable">
+                    <tr><td colspan="5" class="text-center py-4 text-muted">Loading categories...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 4: PDF MANAGEMENT ==================== -->
+      <section id="sec-pdfs" class="admin-section">
+        <div class="mb-4">
+          <div class="section-kicker">Digital Assets (`client/pdf/`)</div>
+          <h1 class="h3 fw-bold m-0">PDF Management</h1>
+        </div>
+
+        <div class="alert alert-info mb-4">
+          <i class="fas fa-lock me-2" aria-hidden="true"></i>
+          Direct HTTP access to <code>/pdf/*</code> is blocked. PDF files stored in <code>client/pdf/</code> are securely streamed only after purchase verification (or admin authorization) via <code>/api/downloads/:bookId</code>.
+        </div>
+
+        <div class="surface-card overflow-hidden mb-4">
+          <div class="p-3 px-4 border-bottom bg-white">
+            <h2 class="h6 fw-bold m-0"><i class="fas fa-folder-open text-danger me-2" aria-hidden="true"></i>Available PDF Files on Server</h2>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle m-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-3">Filename</th>
+                  <th>File Size</th>
+                  <th>Assigned Book(s)</th>
+                  <th class="pe-3 text-end">Preview</th>
+                </tr>
+              </thead>
+              <tbody id="adminPdfsTable">
+                <tr><td colspan="4" class="text-center py-4 text-muted">Scanning server PDF folder...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 5: PURCHASE HISTORY ==================== -->
+      <section id="sec-purchases" class="admin-section">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+          <div>
+            <div class="section-kicker">Orders Ledger</div>
+            <h1 class="h3 fw-bold m-0">Purchase History</h1>
+          </div>
+          <div style="min-width: 260px;">
+            <label for="adminPurchaseSearch" class="visually-hidden">Filter purchases</label>
+            <input type="search" id="adminPurchaseSearch" class="form-control" placeholder="Search by email, user, or book..." oninput="renderAdminPurchasesTable()">
+          </div>
+        </div>
+
+        <div class="surface-card overflow-hidden">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle m-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-3">Order ID</th>
+                  <th>User / Email</th>
+                  <th>Book Title</th>
+                  <th>Amount</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="adminOrdersTable">
+                <tr><td colspan="6" class="text-center py-4 text-muted">Loading purchases...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 6: USER MANAGEMENT ==================== -->
+      <section id="sec-users" class="admin-section">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+          <div>
+            <div class="section-kicker">Accounts &amp; Roles</div>
+            <h1 class="h3 fw-bold m-0">User Management</h1>
+          </div>
+          <div style="min-width: 260px;">
+            <label for="adminUserSearch" class="visually-hidden">Search users</label>
+            <input type="search" id="adminUserSearch" class="form-control" placeholder="Search by name or email..." oninput="renderAdminUsersTable()">
+          </div>
+        </div>
+
+        <div class="surface-card overflow-hidden">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle m-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-3">ID</th>
+                  <th>User</th>
+                  <th>Role</th>
+                  <th>Orders</th>
+                  <th>Total Spent</th>
+                  <th>Joined</th>
+                  <th class="pe-3 text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersTable">
+                <tr><td colspan="7" class="text-center py-4 text-muted">Loading users...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- NATIVE ACCESSIBLE BOOK MODAL DIALOG -->
+  <dialog id="bookDialog" class="app-dialog" closedby="any" aria-labelledby="modalTitle">
+    <div class="dialog-inner">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 fw-bold m-0" id="modalTitle">Add New Book</h1>
+        <button type="button" class="btn-close" onclick="closeBookModal()" aria-label="Close modal"></button>
+      </div>
+
+      <form id="bookForm" onsubmit="saveBook(event)">
+        <input type="hidden" id="bookId">
+
+        <div class="mb-3">
+          <label for="mTitle" class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
+          <input type="text" id="mTitle" class="form-control" required autofocus>
+        </div>
+
+        <div class="mb-3">
+          <label for="mAuthor" class="form-label fw-semibold">Author <span class="text-danger">*</span></label>
+          <input type="text" id="mAuthor" class="form-control" required>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-5">
+            <label for="mCategory" class="form-label fw-semibold">Category</label>
+            <select id="mCategory" class="form-select"></select>
+          </div>
+          <div class="col-md-4">
+            <label for="mPrice" class="form-label fw-semibold">Price ($) <span class="text-danger">*</span></label>
+            <input type="number" step="0.01" min="0" id="mPrice" class="form-control" required>
+          </div>
+          <div class="col-md-3">
+            <label for="mStatus" class="form-label fw-semibold">Status</label>
+            <select id="mStatus" class="form-select">
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="mImage" class="form-label fw-semibold">Cover Image URL</label>
+          <input type="text" id="mImage" class="form-control" placeholder="https://...">
+        </div>
+
+        <div class="mb-3">
+          <label for="mPdfUrl" class="form-label fw-semibold">PDF Filename</label>
+          <input type="text" id="mPdfUrl" class="form-control" list="pdfFileOptions" placeholder="e.g. pythonbook.pdf">
+          <datalist id="pdfFileOptions"></datalist>
+          <div class="form-text">Choose an existing file from <code>client/pdf/</code> or type the exact filename.</div>
+        </div>
+
+        <div class="mb-4">
+          <label for="mDescription" class="form-label fw-semibold">Description</label>
+          <textarea id="mDescription" class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-outline-custom" onclick="closeBookModal()">Cancel</button>
+          <button type="submit" id="saveBookBtn" class="btn btn-primary-custom">Save Book</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="script.js"></script>
+  <script>
+    let adminBooksCache = [];
+    let adminPurchasesCache = [];
+    let adminUsersCache = [];
+    let adminCategoriesCache = [];
+    let adminPdfsCache = [];
+
+    function toggleAdminSidebar() {
+      document.getElementById("adminSidebar").classList.toggle("open");
+    }
+
+    function switchAdminSection(sectionKey, btn = null) {
+      document.querySelectorAll(".admin-section").forEach(s => s.classList.remove("active"));
+      const target = document.getElementById(`sec-${sectionKey}`);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(".admin-nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) {
+        btn.classList.add("active");
+      } else {
+        const match = [...document.querySelectorAll(".admin-nav-btn")].find(b => (b.getAttribute("onclick") || "").includes(`'${sectionKey}'`));
+        if (match) match.classList.add("active");
+      }
+
+      document.getElementById("adminSidebar").classList.remove("open");
+    }
+
+    async function loadAdminStats() {
+      try {
+        const data = await apiFetch("/api/admin/stats");
+        const s = data.stats;
+        if (!s) return;
+
+        document.getElementById("statBooks").textContent = s.totalBooks;
+        document.getElementById("statUsers").textContent = s.totalUsers;
+        document.getElementById("statOrders").textContent = s.totalPurchases;
+        document.getElementById("statRevenue").textContent = `$${s.totalRevenue}`;
+
+        const rpBody = document.getElementById("overviewRecentPurchases");
+        if (!s.recentPurchases || s.recentPurchases.length === 0) {
+          rpBody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted">No purchases recorded yet.</td></tr>`;
+        } else {
+          rpBody.innerHTML = s.recentPurchases.map(p => `
+            <tr>
+              <td class="ps-3 fw-bold">#ORD-${p.id}</td>
+              <td>${escapeHtml(p.user_name || p.email)}</td>
+              <td>${escapeHtml(p.book_title)}</td>
+              <td class="fw-bold text-success tabular-nums">${formatPrice(p.price)}</td>
+              <td class="small text-muted">${formatDate(p.purchase_date)}</td>
+            </tr>
+          `).join("");
+        }
+
+        const ruBody = document.getElementById("overviewRecentUsers");
+        if (!s.recentUsers || s.recentUsers.length === 0) {
+          ruBody.innerHTML = `<tr><td colspan="3" class="text-center py-4 text-muted">No users found.</td></tr>`;
+        } else {
+          ruBody.innerHTML = s.recentUsers.map(u => `
+            <tr>
+              <td class="ps-3">
+                <div class="fw-semibold">${escapeHtml(u.name)}</div>
+                <div class="small text-muted">${escapeHtml(u.email)}</div>
+              </td>
+              <td><span class="badge ${u.role === "admin" ? "bg-warning text-dark" : "bg-primary-subtle text-primary-emphasis"}">${escapeHtml(u.role)}</span></td>
+              <td class="small text-muted">${formatDate(u.created_at)}</td>
+            </tr>
+          `).join("");
+        }
+      } catch (err) {
+        showToast("Failed to load admin stats", "error");
+      }
+    }
+
+    async function loadAdminBooks() {
+      try {
+        const data = await apiFetch("/api/admin/books");
+        adminBooksCache = data.books || [];
+        renderAdminBooksTable();
+      } catch (err) {
+        document.getElementById("adminBooksTable").innerHTML =
+          `<tr><td colspan="8" class="text-center py-4 text-danger">Error loading books: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    function renderAdminBooksTable() {
+      const tbody = document.getElementById("adminBooksTable");
+      const term = (document.getElementById("adminBookSearch").value || "").toLowerCase().trim();
+      const catFilter = document.getElementById("adminBookCategoryFilter").value;
+      const statusFilter = document.getElementById("adminBookStatusFilter").value;
+
+      const filtered = adminBooksCache.filter(b => {
+        if (catFilter !== "All" && (b.category || "General").toLowerCase() !== catFilter.toLowerCase()) return false;
+        if (statusFilter !== "all" && (b.status || "active") !== statusFilter) return false;
+        if (term) {
+          const hay = `${b.title} ${b.author} ${b.category} ${b.pdf_url || ""}`.toLowerCase();
+          if (!hay.includes(term)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-muted">No books match your filters.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(book => {
+        const pdfBadge = book.pdf_exists
+          ? `<span class="badge bg-success-subtle text-success-emphasis" title="${escapeHtml(book.pdf_url)}"><i class="fas fa-check-circle me-1"></i>${escapeHtml(book.pdf_url)}</span>`
+          : `<span class="badge bg-warning-subtle text-warning-emphasis"><i class="fas fa-exclamation-triangle me-1"></i>${book.pdf_url ? "File Missing" : "Not Assigned"}</span>`;
+
+        const statusBadge = (book.status || "active") === "active"
+          ? `<span class="badge bg-primary-subtle text-primary-emphasis">Active</span>`
+          : `<span class="badge bg-secondary">Inactive</span>`;
+
+        return `
+          <tr>
+            <td class="ps-3 fw-bold">#${book.id}</td>
+            <td><img src="${escapeHtml(book.image || "")}" width="40" height="54" style="object-fit:cover; border-radius:6px;" alt="" onerror="this.src='https://via.placeholder.com/40x54'"></td>
+            <td>
+              <div class="fw-bold">${escapeHtml(book.title)}</div>
+              <div class="small text-muted">${escapeHtml(book.author)} &bull; ${statusBadge}</div>
+            </td>
+            <td><span class="badge bg-light text-dark border">${escapeHtml(book.category || "General")}</span></td>
+            <td class="fw-bold text-primary tabular-nums">${formatPrice(book.price)}</td>
+            <td class="tabular-nums">${book.purchase_count ?? 0}</td>
+            <td>${pdfBadge}</td>
+            <td class="pe-3 text-end">
+              <div class="d-inline-flex gap-1">
+                <a href="book-details.html?id=${book.id}" class="btn btn-sm btn-outline-secondary" title="View Details"><i class="fas fa-eye"></i></a>
+                <button type="button" class="btn btn-sm btn-outline-success" onclick="openPdfViewer(${book.id})" title="Read PDF" ${book.pdf_exists ? "" : "disabled"}><i class="fas fa-book-reader"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="editBookById(${book.id})" title="Edit Book"><i class="fas fa-edit"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDeleteBook(${book.id})" title="Delete Book"><i class="fas fa-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function loadAdminCategories() {
+      try {
+        adminCategoriesCache = await fetchCategoriesList();
+        const tbody = document.getElementById("adminCategoriesTable");
+        const filterSelect = document.getElementById("adminBookCategoryFilter");
+        const modalSelect = document.getElementById("mCategory");
+
+        const names = new Set(adminCategoriesCache.map(c => c.name));
+        adminBooksCache.forEach(b => { if (b.category) names.add(b.category); });
+        const sortedNames = Array.from(names).sort((a, b) => a.localeCompare(b));
+
+        filterSelect.innerHTML = `<option value="All">All Categories</option>` +
+          sortedNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+
+        modalSelect.innerHTML = sortedNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("") ||
+          `<option value="General">General</option>`;
+
+        if (adminCategoriesCache.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted">No categories defined yet.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = adminCategoriesCache.map(cat => `
+          <tr>
+            <td class="ps-3 fw-bold">#${cat.id}</td>
+            <td class="fw-semibold">${escapeHtml(cat.name)}</td>
+            <td><code>${escapeHtml(cat.slug)}</code></td>
+            <td class="tabular-nums">${cat.book_count ?? 0}</td>
+            <td class="pe-3 text-end">
+              <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteCategory(${cat.id})">
+                <i class="fas fa-trash" aria-hidden="true"></i> Delete
+              </button>
+            </td>
+          </tr>
+        `).join("");
+      } catch (err) {
+        showToast("Failed to load categories", "error");
+      }
+    }
+
+    async function handleAddCategory(e) {
+      e.preventDefault();
+      const input = document.getElementById("newCategoryName");
+      const name = input.value.trim();
+      if (!name) return;
+
+      const btn = document.getElementById("addCategoryBtn");
+      btn.disabled = true;
+      try {
+        const data = await apiFetch("/api/categories", {
+          method: "POST",
+          body: JSON.stringify({ name })
+        });
+        showToast(data.message || "Category added", "success");
+        input.value = "";
+        await loadAdminCategories();
+      } catch (err) {
+        showToast(err.message || "Failed to add category", "error");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteCategory(id) {
+      if (!confirm("Delete this category? Existing books keep their category text label.")) return;
+      try {
+        await apiFetch(`/api/categories/${id}`, { method: "DELETE" });
+        showToast("Category deleted", "success");
+        await loadAdminCategories();
+      } catch (err) {
+        showToast(err.message || "Failed to delete category", "error");
+      }
+    }
+
+    async function loadAdminPdfs() {
+      const tbody = document.getElementById("adminPdfsTable");
+      const datalist = document.getElementById("pdfFileOptions");
+      try {
+        const data = await apiFetch("/api/admin/pdfs");
+        adminPdfsCache = data.pdfs || [];
+
+        datalist.innerHTML = adminPdfsCache.map(p => `<option value="${escapeHtml(p.filename)}"></option>`).join("");
+
+        if (adminPdfsCache.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-muted">No PDF files found in <code>client/pdf/</code>.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = adminPdfsCache.map(pdf => {
+          const assignedHtml = pdf.assignedBooks.length > 0
+            ? pdf.assignedBooks.map(b => `<span class="badge bg-primary-subtle text-primary-emphasis me-1">#${b.id} ${escapeHtml(b.title)}</span>`).join("")
+            : `<span class="text-muted small">Unassigned</span>`;
+
+          const previewBtn = pdf.assignedBooks.length > 0
+            ? `<button type="button" class="btn btn-sm btn-outline-success" onclick="openPdfViewer(${pdf.assignedBooks[0].id})"><i class="fas fa-eye me-1"></i> Open</button>`
+            : `<span class="small text-muted">Assign to a book to preview</span>`;
+
+          return `
+            <tr>
+              <td class="ps-3 fw-semibold"><i class="fas fa-file-pdf text-danger me-2" aria-hidden="true"></i>${escapeHtml(pdf.filename)}</td>
+              <td class="tabular-nums">${escapeHtml(pdf.sizeMB)} MB</td>
+              <td>${assignedHtml}</td>
+              <td class="pe-3 text-end">${previewBtn}</td>
+            </tr>
+          `;
+        }).join("");
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-danger">Failed to load server PDFs.</td></tr>`;
+      }
+    }
+
+    async function loadAdminPurchases() {
+      try {
+        const data = await apiFetch("/api/purchases/all");
+        adminPurchasesCache = data.purchases || [];
+        renderAdminPurchasesTable();
+      } catch (err) {
+        document.getElementById("adminOrdersTable").innerHTML =
+          `<tr><td colspan="6" class="text-center py-4 text-danger">Failed to load purchase history.</td></tr>`;
+      }
+    }
+
+    function renderAdminPurchasesTable() {
+      const tbody = document.getElementById("adminOrdersTable");
+      const term = (document.getElementById("adminPurchaseSearch").value || "").toLowerCase().trim();
+      const filtered = adminPurchasesCache.filter(p => {
+        if (!term) return true;
+        return `${p.id} ${p.user_name || ""} ${p.email} ${p.book_title}`.toLowerCase().includes(term);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">No matching purchase orders.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => `
+        <tr>
+          <td class="ps-3 fw-bold">#ORD-${p.id}</td>
+          <td>${escapeHtml(p.user_name || p.email)}<br><small class="text-muted">${escapeHtml(p.email)}</small></td>
+          <td class="fw-semibold">${escapeHtml(p.book_title)}</td>
+          <td class="fw-bold text-success tabular-nums">${formatPrice(p.price)}</td>
+          <td class="small text-muted">${formatDate(p.purchase_date)}</td>
+          <td><span class="badge bg-success-subtle text-success-emphasis">${escapeHtml(p.order_status || "completed")}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadAdminUsers() {
+      try {
+        const data = await apiFetch("/api/admin/users");
+        adminUsersCache = data.users || [];
+        renderAdminUsersTable();
+      } catch (err) {
+        document.getElementById("adminUsersTable").innerHTML =
+          `<tr><td colspan="7" class="text-center py-4 text-danger">Failed to load users.</td></tr>`;
+      }
+    }
+
+    function renderAdminUsersTable() {
+      const tbody = document.getElementById("adminUsersTable");
+      const term = (document.getElementById("adminUserSearch").value || "").toLowerCase().trim();
+      const me = getUser();
+
+      const filtered = adminUsersCache.filter(u => {
+        if (!term) return true;
+        return `${u.name} ${u.email} ${u.role}`.toLowerCase().includes(term);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">No matching users.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(u => {
+        const isSelf = me && me.id === u.id;
+        const nextRole = u.role === "admin" ? "user" : "admin";
+        return `
+          <tr>
+            <td class="ps-3 fw-bold">#${u.id}</td>
+            <td>
+              <div class="fw-semibold">${escapeHtml(u.name)} ${isSelf ? '<span class="badge bg-info text-dark ms-1">You</span>' : ''}</div>
+              <div class="small text-muted">${escapeHtml(u.email)}</div>
+            </td>
+            <td><span class="badge ${u.role === "admin" ? "bg-warning text-dark" : "bg-primary-subtle text-primary-emphasis"}">${escapeHtml(u.role.toUpperCase())}</span></td>
+            <td class="tabular-nums">${u.purchase_count ?? 0}</td>
+            <td class="fw-semibold tabular-nums">${formatPrice(u.total_spent)}</td>
+            <td class="small text-muted">${formatDate(u.created_at)}</td>
+            <td class="pe-3 text-end">
+              <div class="d-inline-flex gap-1">
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="changeUserRole(${u.id}, '${nextRole}')" ${isSelf ? "disabled" : ""}>
+                  Make ${nextRole}
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteUserAccount(${u.id})" ${isSelf ? "disabled" : ""}>
+                  <i class="fas fa-trash" aria-hidden="true"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function changeUserRole(userId, newRole) {
+      if (!confirm(`Change user #${userId} role to ${newRole}?`)) return;
+      try {
+        await apiFetch(`/api/admin/users/${userId}/role`, {
+          method: "PATCH",
+          body: JSON.stringify({ role: newRole })
+        });
+        showToast("User role updated", "success");
+        await Promise.all([loadAdminUsers(), loadAdminStats()]);
+      } catch (err) {
+        showToast(err.message || "Failed to update role", "error");
+      }
+    }
+
+    async function deleteUserAccount(userId) {
+      if (!confirm(`Delete user #${userId}? This action cannot be undone.`)) return;
+      try {
+        await apiFetch(`/api/admin/users/${userId}`, { method: "DELETE" });
+        showToast("User deleted", "success");
+        await Promise.all([loadAdminUsers(), loadAdminStats()]);
+      } catch (err) {
+        showToast(err.message || "Failed to delete user", "error");
+      }
+    }
+
+    function openBookModal() {
+      document.getElementById("bookId").value = "";
+      document.getElementById("bookForm").reset();
+      document.getElementById("mStatus").value = "active";
+      document.getElementById("modalTitle").textContent = "Add New Book";
+      document.getElementById("bookDialog").showModal();
+    }
+
+    function editBookById(id) {
+      const book = adminBooksCache.find(b => b.id == id);
+      if (!book) return showToast("Book not found in table.", "error");
+
+      document.getElementById("bookId").value = book.id;
+      document.getElementById("mTitle").value = book.title || "";
+      document.getElementById("mAuthor").value = book.author || "";
+
+      const catSelect = document.getElementById("mCategory");
+      const targetCat = book.category || "General";
+      if (![...catSelect.options].some(opt => opt.value === targetCat)) {
+        const opt = document.createElement("option");
+        opt.value = targetCat;
+        opt.textContent = targetCat;
+        catSelect.appendChild(opt);
+      }
+      catSelect.value = targetCat;
+
+      document.getElementById("mPrice").value = book.price ?? 0;
+      document.getElementById("mStatus").value = book.status || "active";
+      document.getElementById("mImage").value = book.image || "";
+      document.getElementById("mPdfUrl").value = book.pdf_url || "";
+      document.getElementById("mDescription").value = book.description || "";
+      document.getElementById("modalTitle").textContent = `Edit Book #${book.id}`;
+      document.getElementById("bookDialog").showModal();
+    }
+
+    function closeBookModal() {
+      document.getElementById("bookDialog").close();
+    }
+
+    async function saveBook(e) {
+      e.preventDefault();
+      const id = document.getElementById("bookId").value;
+      const payload = {
+        title: document.getElementById("mTitle").value.trim(),
+        author: document.getElementById("mAuthor").value.trim(),
+        category: document.getElementById("mCategory").value,
+        price: parseFloat(document.getElementById("mPrice").value),
+        status: document.getElementById("mStatus").value,
+        image: document.getElementById("mImage").value.trim(),
+        pdf_url: document.getElementById("mPdfUrl").value.trim(),
+        description: document.getElementById("mDescription").value.trim()
+      };
+
+      const btn = document.getElementById("saveBookBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      try {
+        if (id) {
+          await apiFetch(`/api/books/${id}`, { method: "PUT", body: JSON.stringify(payload) });
+          showToast("Book updated successfully!", "success");
+        } else {
+          await apiFetch("/api/books", { method: "POST", body: JSON.stringify(payload) });
+          showToast("Book added successfully!", "success");
+        }
+        closeBookModal();
+        await Promise.all([loadAdminStats(), loadAdminBooks(), loadAdminCategories(), loadAdminPdfs()]);
+      } catch (err) {
+        showToast(err.message || "Failed to save book", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Book";
+      }
+    }
+
+    async function confirmDeleteBook(id) {
+      if (!confirm("Are you sure you want to delete this book? This action cannot be undone.")) return;
+      try {
+        await apiFetch(`/api/books/${id}`, { method: "DELETE" });
+        showToast("Book deleted successfully", "success");
+        await Promise.all([loadAdminStats(), loadAdminBooks(), loadAdminCategories(), loadAdminPdfs()]);
+      } catch (err) {
+        showToast(err.message || "Failed to delete book", "error");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      if (!checkAuthGuard("admin")) return;
+      await Promise.all([
+        loadAdminStats(),
+        loadAdminBooks(),
+        loadAdminPurchases(),
+        loadAdminUsers(),
+        loadAdminPdfs()
+      ]);
+      await loadAdminCategories();
+    });
+  </script>
+</body>
+</html>

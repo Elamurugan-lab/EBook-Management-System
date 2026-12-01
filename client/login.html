@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In | E-Book Store</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-premium">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <span class="brand-mark"><i class="fas fa-book-open" aria-hidden="true"></i></span>
+        <span>E-Book Store</span>
+      </a>
+      <div class="ms-auto d-flex gap-2">
+        <a href="index.html" class="btn btn-outline-custom btn-sm">Storefront</a>
+        <a href="register.html" class="btn btn-primary-custom btn-sm">Create Account</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container flex-grow-1 d-flex align-items-center py-4">
+    <div class="auth-card w-100 my-auto">
+      <div class="text-center mb-4">
+        <div class="stat-icon blue mx-auto mb-3">
+          <i class="fas fa-user-lock" aria-hidden="true"></i>
+        </div>
+        <h1 class="h3 fw-bold mb-1">Welcome Back</h1>
+        <p class="text-muted small mb-0">Sign in to access your digital bookstore account</p>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="mb-3">
+          <label for="email" class="form-label fw-semibold">Email Address <span class="text-danger">*</span></label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="fas fa-envelope text-muted" aria-hidden="true"></i></span>
+            <input type="email" id="email" name="email" class="form-control" placeholder="name@example.com" autocomplete="email" required>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="password" class="form-label fw-semibold">Password <span class="text-danger">*</span></label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="fas fa-key text-muted" aria-hidden="true"></i></span>
+            <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" autocomplete="current-password" required>
+            <button type="button" id="togglePwdBtn" class="btn btn-outline-secondary" onclick="togglePassword()" aria-pressed="false" aria-label="Show password">
+              <i class="fas fa-eye" id="eyeIcon" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="role" class="form-label fw-semibold">Login As</label>
+          <select id="role" name="role" class="form-select">
+            <option value="user">Reader (User Account)</option>
+            <option value="admin">Administrator</option>
+          </select>
+        </div>
+
+        <div class="form-check mb-4">
+          <input type="checkbox" class="form-check-input" id="remember" checked>
+          <label class="form-check-label text-muted small" for="remember">Keep me signed in on this device</label>
+        </div>
+
+        <button type="submit" id="loginBtn" class="btn btn-primary-custom w-100 py-2">
+          <i class="fas fa-sign-in-alt" aria-hidden="true"></i> Sign In
+        </button>
+
+        <div class="text-center mt-4">
+          <p class="text-muted small mb-0">Don't have an account? <a href="register.html" class="text-primary fw-bold text-decoration-none">Register now</a></p>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <footer class="site-footer py-3">
+    <div class="container text-center small">
+      &copy; 2026 E-Book Store. All Rights Reserved.
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="script.js"></script>
+  <script>
+    function togglePassword() {
+      const pass = document.getElementById("password");
+      const icon = document.getElementById("eyeIcon");
+      const btn = document.getElementById("togglePwdBtn");
+      const showing = pass.type === "text";
+      pass.type = showing ? "password" : "text";
+      icon.className = showing ? "fas fa-eye" : "fas fa-eye-slash";
+      btn.setAttribute("aria-pressed", String(!showing));
+      btn.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const role = document.getElementById("role").value;
+      const remember = document.getElementById("remember").checked;
+      const btn = document.getElementById("loginBtn");
+
+      if (!email || !password) {
+        showToast("Please fill in all fields", "error");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> Authenticating...`;
+
+      try {
+        const data = await apiFetch("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ email, password, role })
+        });
+
+        if (data.token && data.user) {
+          setSession(data.token, data.user, remember);
+          showToast("Login successful! Redirecting...", "success");
+
+          const urlParams = new URLSearchParams(window.location.search);
+          const rawRedirect = urlParams.get("redirect");
+          let safeRedirect = null;
+          if (rawRedirect) {
+            try {
+              const parsed = new URL(rawRedirect, window.location.origin);
+              if (parsed.origin === window.location.origin) {
+                safeRedirect = parsed.pathname + parsed.search + parsed.hash;
+              }
+            } catch (err) {}
+          }
+
+          setTimeout(() => {
+            if (safeRedirect) {
+              window.location.href = safeRedirect;
+            } else if (data.user.role === "admin") {
+              window.location.href = "admin.html";
+            } else {
+              window.location.href = "dashboard.html";
+            }
+          }, 650);
+        } else {
+          throw new Error(data.message || "Invalid server response.");
+        }
+      } catch (err) {
+        showToast(err.message || "Failed to log in", "error");
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fas fa-sign-in-alt" aria-hidden="true"></i> Sign In`;
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const user = getUser();
+      if (user && getToken()) {
+        window.location.href = user.role === "admin" ? "admin.html" : "dashboard.html";
+      }
+    });
+  </script>
+</body>
+</html>

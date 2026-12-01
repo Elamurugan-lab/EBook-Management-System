@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile &amp; Library | E-Book Store</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-premium">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <span class="brand-mark"><i class="fas fa-book-open" aria-hidden="true"></i></span>
+        <span>E-Book Store</span>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav me-auto ms-lg-4">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="dashboard.html">Explore Catalog</a></li>
+          <li class="nav-item"><a class="nav-link active" href="profile.html">My Profile &amp; Library</a></li>
+        </ul>
+
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-1" id="authNavLinks"></ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container my-5 flex-grow-1">
+    <div class="row g-4">
+
+      <!-- PROFILE ACCOUNT & EDIT COLUMN -->
+      <div class="col-lg-4">
+        <div class="surface-card p-4 text-center mb-4">
+          <div class="stat-icon blue mx-auto mb-3" style="width: 78px; height: 78px; font-size: 2.1rem;">
+            <i class="fas fa-user-circle" aria-hidden="true"></i>
+          </div>
+          <h1 class="h4 fw-bold mb-1" id="profileName">Loading...</h1>
+          <p class="text-muted small mb-3" id="profileEmail">...</p>
+          <div>
+            <span class="badge bg-primary px-3 py-2 rounded-pill" id="profileRole">USER</span>
+          </div>
+
+          <hr class="my-4">
+
+          <div class="d-flex justify-content-between text-start small mb-2">
+            <span class="text-muted"><i class="fas fa-shopping-bag me-1" aria-hidden="true"></i> Purchased Books</span>
+            <span class="fw-bold text-dark tabular-nums" id="profilePurchasesCount">0</span>
+          </div>
+          <div class="d-flex justify-content-between text-start small mb-3">
+            <span class="text-muted"><i class="fas fa-calendar-alt me-1" aria-hidden="true"></i> Member Since</span>
+            <span class="fw-bold text-dark" id="profileDate">-</span>
+          </div>
+
+          <button type="button" class="btn btn-outline-danger w-100 mt-2" onclick="logout()">
+            <i class="fas fa-sign-out-alt me-1" aria-hidden="true"></i> Logout
+          </button>
+        </div>
+
+        <div class="surface-card p-4">
+          <h2 class="h5 fw-bold mb-3"><i class="fas fa-user-edit me-2 text-primary" aria-hidden="true"></i>Update Profile</h2>
+          <form id="updateProfileForm" onsubmit="handleUpdateProfile(event)">
+            <div class="mb-3">
+              <label for="editName" class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+              <input type="text" id="editName" class="form-control" autocomplete="name" required>
+            </div>
+            <div class="mb-3">
+              <label for="editPassword" class="form-label fw-semibold">New Password (Optional)</label>
+              <input type="password" id="editPassword" class="form-control" placeholder="Min. 6 characters (leave blank to keep)" autocomplete="new-password">
+            </div>
+            <button type="submit" id="saveProfileBtn" class="btn btn-primary-custom w-100">
+              <i class="fas fa-save me-1" aria-hidden="true"></i> Save Changes
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- LIBRARY & PURCHASE HISTORY COLUMN -->
+      <div class="col-lg-8">
+        <div class="surface-card p-4 mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <h2 class="h4 fw-bold m-0"><i class="fas fa-book-reader me-2 text-success" aria-hidden="true"></i>My E-Book Library</h2>
+            <a href="dashboard.html" class="btn btn-outline-custom btn-sm">Browse More Books</a>
+          </div>
+          <div class="row" id="myBooksGrid"></div>
+        </div>
+
+        <div class="surface-card overflow-hidden">
+          <div class="p-4 pb-3 border-bottom bg-white">
+            <h2 class="h5 fw-bold m-0"><i class="fas fa-receipt me-2 text-primary" aria-hidden="true"></i>My Purchase History</h2>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle m-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-4">Order</th>
+                  <th>Book</th>
+                  <th>Amount</th>
+                  <th>Date</th>
+                  <th class="pe-4 text-end">Access</th>
+                </tr>
+              </thead>
+              <tbody id="myPurchasesTable">
+                <tr><td colspan="5" class="text-center py-4 text-muted">Loading purchase history...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="site-footer py-4">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center small">
+      <span>&copy; 2026 E-Book Store. All Rights Reserved.</span>
+      <a href="dashboard.html">User Dashboard</a>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="script.js"></script>
+  <script>
+    async function loadProfileData() {
+      if (!checkAuthGuard()) return;
+
+      try {
+        const data = await apiFetch("/api/profile");
+        const user = data.user;
+        document.getElementById("profileName").textContent = user.name;
+        document.getElementById("profileEmail").textContent = user.email;
+        document.getElementById("profileRole").textContent = user.role.toUpperCase();
+        document.getElementById("profilePurchasesCount").textContent = data.purchaseCount || 0;
+        document.getElementById("profileDate").textContent = formatDate(user.created_at);
+        document.getElementById("editName").value = user.name;
+      } catch (err) {
+        showToast("Failed to load profile details", "error");
+      }
+    }
+
+    async function loadMyBooks() {
+      const grid = document.getElementById("myBooksGrid");
+      const tbody = document.getElementById("myPurchasesTable");
+      grid.innerHTML = renderLoadingState("Loading your purchased books...");
+
+      try {
+        const myBooks = await apiFetch("/api/purchases/my");
+        const isAdmin = isAdminUser();
+
+        if (!myBooks || myBooks.length === 0) {
+          const msg = isAdmin
+            ? "Admins have direct read/download access across the entire catalog without purchasing."
+            : "Explore our catalog and purchase your first e-book.";
+          grid.innerHTML = renderEmptyState(
+            "No purchased books yet",
+            msg,
+            "fa-book-open",
+            `<a href="${isAdmin ? "admin.html" : "dashboard.html"}" class="btn btn-primary-custom btn-sm">${isAdmin ? "Open Admin Panel" : "Browse Catalog"}</a>`
+          );
+          tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted">No purchase orders recorded for this account.</td></tr>`;
+          return;
+        }
+
+        grid.innerHTML = myBooks.map(book => createBookCardHTML(book, {
+          isPurchased: true,
+          isAdmin
+        })).join("");
+
+        tbody.innerHTML = myBooks.map(b => `
+          <tr>
+            <td class="ps-4 fw-bold">#ORD-${b.purchase_id}</td>
+            <td>
+              <a href="book-details.html?id=${b.id}" class="fw-semibold text-decoration-none text-dark">${escapeHtml(b.title)}</a>
+              <div class="small text-muted">${escapeHtml(b.author)}</div>
+            </td>
+            <td class="fw-bold text-success tabular-nums">${formatPrice(b.purchase_price ?? b.price)}</td>
+            <td class="small text-muted">${formatDate(b.purchase_date)}</td>
+            <td class="pe-4 text-end">
+              <div class="d-inline-flex gap-1">
+                <button type="button" class="btn btn-sm btn-outline-success" onclick="openPdfViewer(${b.id})" title="Read Online">
+                  <i class="fas fa-eye" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-success" onclick="downloadBook(${b.id})" title="Download PDF">
+                  <i class="fas fa-download" aria-hidden="true"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `).join("");
+      } catch (err) {
+        grid.innerHTML = `<div class="col-12"><div class="alert alert-danger text-center mb-0">Failed to load library: ${escapeHtml(err.message)}</div></div>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-danger">Failed to load purchase history.</td></tr>`;
+      }
+    }
+
+    async function handleUpdateProfile(e) {
+      e.preventDefault();
+      const name = document.getElementById("editName").value.trim();
+      const password = document.getElementById("editPassword").value;
+      const btn = document.getElementById("saveProfileBtn");
+
+      if (!name) {
+        showToast("Name cannot be empty", "error");
+        return;
+      }
+      if (password && password.length < 6) {
+        showToast("New password must be at least 6 characters long", "error");
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        const data = await apiFetch("/api/profile", {
+          method: "PUT",
+          body: JSON.stringify({ name, password })
+        });
+
+        showToast(data.message || "Profile updated!", "success");
+        document.getElementById("editPassword").value = "";
+        const user = getUser();
+        if (user) {
+          user.name = name;
+          setSession(getToken(), user, Boolean(localStorage.getItem(TOKEN_KEY)));
+        }
+        loadProfileData();
+        initAuthHeader();
+      } catch (err) {
+        showToast(err.message || "Failed to update profile", "error");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadProfileData();
+      loadMyBooks();
+    });
+  </script>
+</body>
+</html>

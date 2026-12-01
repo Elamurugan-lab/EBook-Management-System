@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Dashboard | E-Book Store</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ================= NAVBAR ================= -->
+  <nav class="navbar navbar-expand-lg navbar-premium">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <span class="brand-mark"><i class="fas fa-book-open" aria-hidden="true"></i></span>
+        <span>E-Book Store</span>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav me-auto ms-lg-4">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link active" href="dashboard.html">Explore Catalog</a></li>
+          <li class="nav-item"><a class="nav-link" href="#myLibrarySection">My Library</a></li>
+          <li class="nav-item"><a class="nav-link" href="profile.html">My Profile</a></li>
+        </ul>
+
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-1" id="authNavLinks"></ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="flex-grow-1">
+    <!-- ================= WELCOME BANNER ================= -->
+    <div class="container">
+      <section class="hero-wrapper py-4 px-4 px-lg-5 my-4">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-7">
+            <span class="hero-eyebrow" id="dashRoleBadge"><i class="fas fa-book-reader" aria-hidden="true"></i> Reader Workspace</span>
+            <h1 class="hero-title h2 mb-2" id="welcomeTitle">Welcome to <span>E-Book Store</span></h1>
+            <p class="hero-subtitle mb-0" id="welcomeSubtitle">Explore the full catalog, discover popular and newly added releases, and manage your purchased PDF library.</p>
+          </div>
+          <div class="col-lg-5">
+            <div class="row g-2 text-start">
+              <div class="col-4">
+                <div class="hero-metric">
+                  <div class="small opacity-75">Catalog</div>
+                  <div class="fs-4 fw-bold tabular-nums" id="dashTotalBooks">--</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="hero-metric">
+                  <div class="small opacity-75">My Library</div>
+                  <div class="fs-4 fw-bold tabular-nums" id="dashOwnedCount">--</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="hero-metric">
+                  <div class="small opacity-75">Spent</div>
+                  <div class="fs-4 fw-bold tabular-nums" id="dashTotalSpent">$0.00</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Admin Notice Banner (if logged in as Admin) -->
+      <div id="adminNoticeBanner" class="alert alert-primary d-none align-items-center justify-content-between flex-wrap gap-2 mb-4">
+        <div>
+          <i class="fas fa-user-shield me-2" aria-hidden="true"></i>
+          <strong>Admin Session Active:</strong> Storefront browsing is read-only for purchases. Use the Admin Panel for full inventory, category, PDF, and user management.
+        </div>
+        <a href="admin.html" class="btn btn-primary btn-sm fw-semibold">Open Admin Dashboard</a>
+      </div>
+
+      <!-- ================= SEARCH, FILTER & SORT ================= -->
+      <section class="surface-card p-3 p-md-4 mb-4">
+        <div class="row g-3 align-items-center">
+          <div class="col-lg-7">
+            <search>
+              <form class="search-input-group shadow-none" onsubmit="event.preventDefault(); triggerDashSearch();">
+                <label for="search" class="visually-hidden">Search books</label>
+                <i class="fas fa-search text-muted ms-2" aria-hidden="true"></i>
+                <input type="search" id="search" name="q" placeholder="Search books by title, author, category, or keyword..." oninput="onSearchInput(event)" autocomplete="off">
+                <button type="submit" class="btn btn-primary-custom rounded-pill px-4">Search</button>
+              </form>
+            </search>
+          </div>
+          <div class="col-lg-5 d-flex flex-wrap justify-content-lg-end align-items-center gap-2">
+            <label for="sortSelect" class="small fw-semibold text-muted mb-0">Sort by:</label>
+            <select id="sortSelect" class="form-select w-auto" onchange="triggerDashSearch()">
+              <option value="default">Default Order</option>
+              <option value="popular">Most Popular</option>
+              <option value="latest">Recently Added</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+            </select>
+            <a href="profile.html" class="btn btn-outline-custom">
+              <i class="fas fa-user-cog" aria-hidden="true"></i> My Profile
+            </a>
+          </div>
+        </div>
+
+        <div class="category-badge-group justify-content-start mt-3 mb-0" id="dashCategoryChips" role="group" aria-label="Filter catalog by category">
+          <button type="button" class="category-chip active" onclick="selectDashCategory('All', this)">All Categories</button>
+        </div>
+      </section>
+
+      <!-- ================= EXPLORE CATALOG ================= -->
+      <section class="mb-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <div class="section-kicker">Full Storefront</div>
+            <h2 class="h3 fw-bold m-0" id="sectionHeading">Explore Catalog</h2>
+          </div>
+          <span class="badge bg-light text-dark border px-3 py-2" id="bookCountBadge">Loading catalog...</span>
+        </div>
+
+        <div class="row" id="bookList"></div>
+      </section>
+
+      <!-- ================= CURATED: POPULAR & RECENTLY ADDED ================= -->
+      <section class="mb-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <div class="section-kicker">Discover More</div>
+            <h2 class="h4 fw-bold m-0">Popular &amp; Recently Added</h2>
+          </div>
+          <ul class="nav nav-pills" id="curatedTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button type="button" class="nav-link active" id="tab-popular-btn" data-bs-toggle="pill" data-bs-target="#tab-popular" role="tab">Popular Books</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button type="button" class="nav-link" id="tab-recent-btn" data-bs-toggle="pill" data-bs-target="#tab-recent" role="tab">Recently Added</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button type="button" class="nav-link" id="tab-featured-btn" data-bs-toggle="pill" data-bs-target="#tab-featured" role="tab">Featured Books</button>
+            </li>
+          </ul>
+        </div>
+
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="tab-popular" role="tabpanel">
+            <div class="row" id="popularBooksRow"></div>
+          </div>
+          <div class="tab-pane fade" id="tab-recent" role="tabpanel">
+            <div class="row" id="recentBooksRow"></div>
+          </div>
+          <div class="tab-pane fade" id="tab-featured" role="tabpanel">
+            <div class="row" id="featuredBooksRow"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= MY LIBRARY & MY PURCHASES ================= -->
+      <section id="myLibrarySection" class="mb-5">
+        <div class="surface-card p-4 mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <div class="section-kicker">Owned Digital Books</div>
+              <h2 class="h4 fw-bold m-0"><i class="fas fa-book-reader text-success me-2" aria-hidden="true"></i>My Library</h2>
+            </div>
+            <a href="profile.html" class="btn btn-outline-custom btn-sm">Open Full Profile</a>
+          </div>
+          <div class="row" id="dashMyLibraryGrid"></div>
+        </div>
+
+        <div class="surface-card overflow-hidden">
+          <div class="p-4 pb-3 border-bottom bg-white d-flex justify-content-between align-items-center">
+            <h2 class="h5 fw-bold m-0"><i class="fas fa-receipt text-primary me-2" aria-hidden="true"></i>My Purchases</h2>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle m-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-4">Order ID</th>
+                  <th>Book Title</th>
+                  <th>Amount</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th class="pe-4 text-end">PDF Actions</th>
+                </tr>
+              </thead>
+              <tbody id="dashMyPurchasesTable">
+                <tr><td colspan="6" class="text-center py-4 text-muted">Loading purchases...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="row g-4 mb-3">
+        <div class="col-md-6">
+          <div class="d-flex align-items-center gap-2 text-white fw-bold fs-5 mb-2">
+            <span class="brand-mark"><i class="fas fa-book-open" aria-hidden="true"></i></span>
+            <span>E-Book Store</span>
+          </div>
+          <p class="small mb-0">Explore digital titles, manage your library, and read or download verified PDFs anytime.</p>
+        </div>
+        <div class="col-md-6 text-md-end small d-flex flex-column justify-content-center gap-1">
+          <div>
+            <a href="index.html" class="me-3">Home</a>
+            <a href="dashboard.html" class="me-3">Catalog</a>
+            <a href="profile.html">My Profile</a>
+          </div>
+          <div>&copy; 2026 E-Book Store. All Rights Reserved.</div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="script.js"></script>
+  <script>
+    let currentCategory = "All";
+    let dashSearchTimer = null;
+    let userPurchasedBooks = [];
+    let userPurchasedIds = [];
+
+    async function loadUserPurchasesAndLibrary() {
+      const user = getUser();
+      const libGrid = document.getElementById("dashMyLibraryGrid");
+      const tbody = document.getElementById("dashMyPurchasesTable");
+
+      if (!user) {
+        document.getElementById("dashOwnedCount").textContent = "0";
+        document.getElementById("dashTotalSpent").textContent = "$0.00";
+        libGrid.innerHTML = renderEmptyState(
+          "Sign in to view your library",
+          "Log in or register to purchase e-books and access your personal PDF shelf.",
+          "fa-user-lock",
+          `<a href="login.html" class="btn btn-primary-custom btn-sm">Sign In</a>`
+        );
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">Please <a href="login.html">sign in</a> to view your purchase history.</td></tr>`;
+        return;
+      }
+
+      if (isAdminUser(user)) {
+        document.getElementById("dashOwnedCount").textContent = "All";
+        document.getElementById("dashTotalSpent").textContent = "N/A";
+        libGrid.innerHTML = renderEmptyState(
+          "Administrator Read Access",
+          "Admins do not purchase books and can read or download any book directly from the catalog or Admin Panel.",
+          "fa-user-shield",
+          `<a href="admin.html" class="btn btn-primary-custom btn-sm">Open Admin Panel</a>`
+        );
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">Admins do not place purchases. View all platform orders in the <a href="admin.html">Admin Panel</a>.</td></tr>`;
+        return;
+      }
+
+      try {
+        const myBooks = await apiFetch("/api/purchases/my");
+        userPurchasedBooks = Array.isArray(myBooks) ? myBooks : [];
+        userPurchasedIds = userPurchasedBooks.map(b => b.id);
+
+        const totalSpent = userPurchasedBooks.reduce((sum, b) => sum + parseFloat(b.purchase_price ?? b.price ?? 0), 0);
+        document.getElementById("dashOwnedCount").textContent = userPurchasedBooks.length;
+        document.getElementById("dashTotalSpent").textContent = formatPrice(totalSpent);
+
+        if (userPurchasedBooks.length === 0) {
+          libGrid.innerHTML = renderEmptyState(
+            "Your library is empty",
+            "Purchase any book from the catalog above to read it online or download its PDF.",
+            "fa-book-open"
+          );
+          tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">No purchases yet.</td></tr>`;
+          return;
+        }
+
+        libGrid.innerHTML = userPurchasedBooks.map(book => createBookCardHTML(book, {
+          isPurchased: true,
+          isAdmin: false
+        })).join("");
+
+        tbody.innerHTML = userPurchasedBooks.map(b => `
+          <tr>
+            <td class="ps-4 fw-bold">#ORD-${b.purchase_id}</td>
+            <td>
+              <a href="book-details.html?id=${b.id}" class="fw-semibold text-decoration-none text-dark">${escapeHtml(b.title)}</a>
+              <div class="small text-muted">${escapeHtml(b.author)}</div>
+            </td>
+            <td class="fw-bold text-success tabular-nums">${formatPrice(b.purchase_price ?? b.price)}</td>
+            <td class="small text-muted">${formatDate(b.purchase_date)}</td>
+            <td><span class="badge bg-success-subtle text-success-emphasis">${escapeHtml(b.order_status || "completed")}</span></td>
+            <td class="pe-4 text-end">
+              <div class="d-inline-flex gap-1">
+                <button type="button" class="btn btn-sm btn-outline-success" onclick="openPdfViewer(${b.id})">
+                  <i class="fas fa-eye me-1" aria-hidden="true"></i> Read
+                </button>
+                <button type="button" class="btn btn-sm btn-success" onclick="downloadBook(${b.id})">
+                  <i class="fas fa-download me-1" aria-hidden="true"></i> PDF
+                </button>
+              </div>
+            </td>
+          </tr>
+        `).join("");
+      } catch (err) {
+        libGrid.innerHTML = `<div class="col-12"><div class="alert alert-danger text-center mb-0">Failed to load your library: ${escapeHtml(err.message)}</div></div>`;
+      }
+    }
+
+    async function loadDashboardCategories(allBooks) {
+      const chipsEl = document.getElementById("dashCategoryChips");
+      try {
+        const categories = await fetchCategoriesList();
+        const names = new Set(categories.map(c => c.name));
+        if (Array.isArray(allBooks)) {
+          allBooks.forEach(b => {
+            if (b.category && b.category.trim()) names.add(b.category.trim());
+          });
+        }
+        const sorted = Array.from(names).sort((a, b) => a.localeCompare(b));
+        chipsEl.innerHTML = [
+          `<button type="button" class="category-chip active" onclick="selectDashCategory('All', this)">All Categories</button>`,
+          ...sorted.map(name => `<button type="button" class="category-chip" onclick="selectDashCategory(${JSON.stringify(name).replace(/"/g, '&quot;')}, this)">${escapeHtml(name)}</button>`)
+        ].join("");
+      } catch (e) {}
+    }
+
+    async function loadDashboardBooks(search = "", category = "All") {
+      const bookList = document.getElementById("bookList");
+      const sort = document.getElementById("sortSelect").value;
+      bookList.innerHTML = renderLoadingState("Loading catalog...");
+
+      try {
+        let url = `/api/books`;
+        const params = [];
+        if (search) params.push(`search=${encodeURIComponent(search)}`);
+        if (category && category !== "All") params.push(`category=${encodeURIComponent(category)}`);
+        if (sort && sort !== "default") params.push(`sort=${encodeURIComponent(sort)}`);
+        if (params.length > 0) url += `?${params.join("&")}`;
+
+        const books = await apiFetch(url);
+        const isAdmin = isAdminUser();
+
+        if (!books || books.length === 0) {
+          bookList.innerHTML = renderEmptyState(
+            "No books match your filter",
+            "Try clearing your search keyword or switching category.",
+            "fa-search",
+            `<button type="button" class="btn btn-outline-custom btn-sm" onclick="resetDashFilters()">Reset Filters</button>`
+          );
+          document.getElementById("bookCountBadge").textContent = "0 books found";
+          return;
+        }
+
+        document.getElementById("bookCountBadge").textContent = `${books.length} book(s) available`;
+        bookList.innerHTML = books.map(book => createBookCardHTML(book, {
+          isPurchased: userPurchasedIds.includes(book.id),
+          isAdmin
+        })).join("");
+
+        if (!search && category === "All" && sort === "default") {
+          document.getElementById("dashTotalBooks").textContent = books.length;
+        }
+      } catch (err) {
+        bookList.innerHTML = `<div class="col-12"><div class="alert alert-danger text-center mb-0">Failed to load catalog: ${escapeHtml(err.message)}</div></div>`;
+      }
+    }
+
+    async function loadCuratedRails() {
+      const isAdmin = isAdminUser();
+      const renderRail = (elId, items) => {
+        const el = document.getElementById(elId);
+        if (!items || items.length === 0) {
+          el.innerHTML = renderEmptyState("No books available yet", "New titles will appear here automatically.", "fa-book");
+          return;
+        }
+        el.innerHTML = items.map(book => createBookCardHTML(book, {
+          isPurchased: userPurchasedIds.includes(book.id),
+          isAdmin
+        })).join("");
+      };
+
+      try {
+        const [popular, recent, featured] = await Promise.all([
+          apiFetch("/api/books?sort=popular&limit=4"),
+          apiFetch("/api/books?sort=latest&limit=4"),
+          apiFetch("/api/books?limit=4")
+        ]);
+        renderRail("popularBooksRow", popular);
+        renderRail("recentBooksRow", recent);
+        renderRail("featuredBooksRow", featured);
+        return featured;
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function selectDashCategory(cat, btn) {
+      currentCategory = cat;
+      document.querySelectorAll("#dashCategoryChips .category-chip").forEach(c => c.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      triggerDashSearch();
+    }
+
+    function triggerDashSearch() {
+      const searchVal = document.getElementById("search").value;
+      loadDashboardBooks(searchVal, currentCategory);
+    }
+
+    function resetDashFilters() {
+      document.getElementById("search").value = "";
+      document.getElementById("sortSelect").value = "default";
+      const allBtn = document.querySelector("#dashCategoryChips .category-chip");
+      selectDashCategory("All", allBtn);
+    }
+
+    function onSearchInput(e) {
+      if (e.key === "Enter") {
+        clearTimeout(dashSearchTimer);
+        triggerDashSearch();
+        return;
+      }
+      clearTimeout(dashSearchTimer);
+      dashSearchTimer = setTimeout(triggerDashSearch, 300);
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const user = getUser();
+      if (user) {
+        document.getElementById("welcomeTitle").innerHTML = `Welcome back, <span>${escapeHtml(user.name)}</span>`;
+        if (isAdminUser(user)) {
+          document.getElementById("dashRoleBadge").innerHTML = `<i class="fas fa-user-shield" aria-hidden="true"></i> Admin Preview Mode`;
+          document.getElementById("adminNoticeBanner").classList.remove("d-none");
+          document.getElementById("adminNoticeBanner").classList.add("d-flex");
+        }
+      }
+
+      await loadUserPurchasesAndLibrary();
+      const [allBooks] = await Promise.all([
+        apiFetch("/api/books").catch(() => []),
+        loadDashboardBooks(),
+        loadCuratedRails()
+      ]);
+      document.getElementById("dashTotalBooks").textContent = Array.isArray(allBooks) ? allBooks.length : 0;
+      await loadDashboardCategories(allBooks);
+    });
+  </script>
+</body>
+</html>

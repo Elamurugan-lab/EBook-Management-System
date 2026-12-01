@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Book Store | Curated Digital Bookstore</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ================= NAVBAR ================= -->
+  <nav class="navbar navbar-expand-lg navbar-premium">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <span class="brand-mark"><i class="fas fa-book-open" aria-hidden="true"></i></span>
+        <span>E-Book Store</span>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav me-auto ms-lg-4 mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link active" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#catalogSection">Catalog</a></li>
+          <li class="nav-item"><a class="nav-link" href="#categoriesSection">Categories</a></li>
+          <li class="nav-item"><a class="nav-link" href="dashboard.html">Explore Library</a></li>
+        </ul>
+
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-1" id="authNavLinks">
+          <!-- Rendered dynamically by script.js -->
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================= HERO SECTION ================= -->
+  <main class="flex-grow-1">
+    <div class="container">
+      <section class="hero-wrapper">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-7">
+            <span class="hero-eyebrow"><i class="fas fa-sparkles" aria-hidden="true"></i> Digital Reading Platform</span>
+            <h1 class="hero-title">Discover &amp; Collect <span>Essential</span> Digital Books</h1>
+            <p class="hero-subtitle">Browse curated programming, technology, fiction, and personal growth titles with instant browser reading and verified PDF downloads.</p>
+            <div class="d-flex flex-wrap gap-3" id="heroCtaButtons">
+              <a href="dashboard.html" class="btn btn-primary-custom btn-lg px-4">
+                <i class="fas fa-compass" aria-hidden="true"></i> Explore Catalog
+              </a>
+              <a href="register.html" class="btn btn-light btn-lg px-4 fw-semibold" id="heroSecondaryCta">
+                <i class="fas fa-user-plus" aria-hidden="true"></i> Join Free
+              </a>
+            </div>
+          </div>
+
+          <div class="col-lg-5">
+            <div class="hero-showcase-card">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="small fw-bold text-uppercase text-info">Live Storefront Snapshot</span>
+                <span class="badge bg-success-subtle text-success-emphasis">MySQL Live</span>
+              </div>
+              <div class="row g-3 mb-3">
+                <div class="col-6">
+                  <div class="hero-metric">
+                    <div class="small text-slate-300 opacity-75">Available Titles</div>
+                    <div class="fs-3 fw-bold tabular-nums" id="heroBookCount">--</div>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="hero-metric">
+                    <div class="small text-slate-300 opacity-75">Categories</div>
+                    <div class="fs-3 fw-bold tabular-nums" id="heroCategoryCount">--</div>
+                  </div>
+                </div>
+              </div>
+              <div class="small text-light opacity-75">
+                <i class="fas fa-shield-alt text-warning me-2" aria-hidden="true"></i>
+                Protected PDF delivery with lifetime library access for every verified purchase.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEARCH BAR ================= -->
+      <div class="search-container">
+        <search>
+          <form class="search-input-group" onsubmit="event.preventDefault(); triggerSearch();">
+            <label for="landingSearch" class="visually-hidden">Search books by title, author, category, or keyword</label>
+            <i class="fas fa-search text-muted ms-3" aria-hidden="true"></i>
+            <input type="search" id="landingSearch" name="q" placeholder="Search by book title, author, category, or keyword..." oninput="handleSearch(event)" autocomplete="off">
+            <button type="submit" class="btn btn-primary-custom rounded-pill px-4">
+              Search
+            </button>
+          </form>
+        </search>
+      </div>
+
+      <!-- Category Chips -->
+      <div class="category-badge-group" id="categoryChips" role="group" aria-label="Filter books by category">
+        <button type="button" class="category-chip active" onclick="filterCategory('All', this)">All Categories</button>
+      </div>
+
+      <!-- ================= FEATURED BOOKS ================= -->
+      <section id="catalogSection" class="mb-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+          <div>
+            <div class="section-kicker">Curated Selection</div>
+            <h2 class="fw-bold m-0"><i class="fas fa-star text-warning me-2" aria-hidden="true"></i>Featured E-Books</h2>
+          </div>
+          <a href="dashboard.html" class="btn btn-outline-custom btn-sm">
+            View Full Catalog <i class="fas fa-arrow-right" aria-hidden="true"></i>
+          </a>
+        </div>
+
+        <div class="row" id="booksGrid"></div>
+      </section>
+
+      <!-- ================= POPULAR BOOKS ================= -->
+      <section class="mb-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+          <div>
+            <div class="section-kicker">Reader Favorites</div>
+            <h2 class="fw-bold m-0"><i class="fas fa-fire text-danger me-2" aria-hidden="true"></i>Popular Books</h2>
+          </div>
+          <span class="text-muted small">Ranked by verified reader purchases</span>
+        </div>
+
+        <div class="row" id="popularGrid"></div>
+      </section>
+
+      <!-- ================= BROWSE CATEGORIES ================= -->
+      <section id="categoriesSection" class="mb-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+          <div>
+            <div class="section-kicker">Topics &amp; Genres</div>
+            <h2 class="fw-bold m-0"><i class="fas fa-layer-group text-primary me-2" aria-hidden="true"></i>Browse Categories</h2>
+          </div>
+        </div>
+
+        <div class="row g-3" id="browseCategoriesGrid"></div>
+      </section>
+
+      <!-- ================= LATEST ARRIVALS ================= -->
+      <section class="mb-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+          <div>
+            <div class="section-kicker">Freshly Added</div>
+            <h2 class="fw-bold m-0"><i class="fas fa-clock text-success me-2" aria-hidden="true"></i>Latest Arrivals</h2>
+          </div>
+          <a href="dashboard.html" class="text-primary fw-semibold text-decoration-none">
+            Explore New Releases <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
+          </a>
+        </div>
+
+        <div class="row" id="latestGrid"></div>
+      </section>
+    </div>
+
+    <!-- ================= WHY CHOOSE US ================= -->
+    <section class="bg-white py-5 border-top border-bottom">
+      <div class="container">
+        <div class="text-center mb-5">
+          <div class="section-kicker">Built for Modern Readers</div>
+          <h2 class="fw-bold">Why Choose E-Book Store?</h2>
+          <p class="text-muted mb-0">Designed for fast discovery, secure checkout, and reliable PDF access.</p>
+        </div>
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="surface-card p-4 h-100 text-center">
+              <div class="stat-icon blue mx-auto mb-3"><i class="fas fa-bolt" aria-hidden="true"></i></div>
+              <h5 class="fw-bold">Instant Read &amp; Download</h5>
+              <p class="text-muted mb-0 small">Open your purchased e-books inline in your browser or save the PDF directly to any device.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="surface-card p-4 h-100 text-center">
+              <div class="stat-icon green mx-auto mb-3"><i class="fas fa-shield-alt" aria-hidden="true"></i></div>
+              <h5 class="fw-bold">Verified Account Library</h5>
+              <p class="text-muted mb-0 small">Every order is persisted to your account in MySQL with protected, purchase-verified PDF streaming.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="surface-card p-4 h-100 text-center">
+              <div class="stat-icon purple mx-auto mb-3"><i class="fas fa-laptop-code" aria-hidden="true"></i></div>
+              <h5 class="fw-bold">Clean Cross-Device UI</h5>
+              <p class="text-muted mb-0 small">Responsive reading storefront built to work seamlessly across desktop, tablet, and mobile screens.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CALL TO ACTION ================= -->
+    <section class="container my-5">
+      <div class="cta-banner">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-8">
+            <span class="badge bg-primary mb-2">Start Reading Today</span>
+            <h2 class="fw-bold mb-2" id="ctaHeading">Build Your Personal Digital Library</h2>
+            <p class="text-light opacity-75 mb-0" id="ctaSubtext">Create a free reader account to purchase books, track your orders, and access your PDF library anytime.</p>
+          </div>
+          <div class="col-lg-4 text-lg-end" id="ctaActions">
+            <a href="register.html" class="btn btn-primary-custom btn-lg px-4">
+              <i class="fas fa-user-plus" aria-hidden="true"></i> Get Started Free
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+          <div class="d-flex align-items-center gap-2 text-white fw-bold fs-5 mb-2">
+            <span class="brand-mark"><i class="fas fa-book-open" aria-hidden="true"></i></span>
+            <span>E-Book Store</span>
+          </div>
+          <p class="small mb-0">A full-stack E-Book Management &amp; Digital Bookstore platform powered by Node.js, Express, MySQL, and Bootstrap 5.</p>
+        </div>
+        <div class="col-6 col-lg-3">
+          <h6>Explore</h6>
+          <ul class="list-unstyled small d-grid gap-2 mb-0">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="dashboard.html">Explore Catalog</a></li>
+            <li><a href="#categoriesSection">Browse Categories</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-lg-4">
+          <h6>Account</h6>
+          <ul class="list-unstyled small d-grid gap-2 mb-0">
+            <li><a href="login.html">Sign In</a></li>
+            <li><a href="register.html">Create Account</a></li>
+            <li><a href="profile.html">My Profile &amp; Library</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-top border-secondary border-opacity-25 pt-3 d-flex flex-wrap justify-content-between align-items-center small">
+        <span>&copy; 2026 E-Book Store. All Rights Reserved.</span>
+        <span>Secure Digital Publishing Platform</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="script.js"></script>
+  <script>
+    let activeCategory = "All";
+    let landingSearchTimer = null;
+    let userPurchasedIds = [];
+
+    async function loadUserOwnership() {
+      const user = getUser();
+      if (!user || isAdminUser(user)) {
+        userPurchasedIds = [];
+        return;
+      }
+      try {
+        const myBooks = await apiFetch("/api/purchases/my");
+        userPurchasedIds = Array.isArray(myBooks) ? myBooks.map(b => b.id) : [];
+      } catch (e) {
+        userPurchasedIds = [];
+      }
+    }
+
+    function renderBooksInto(containerId, books) {
+      const el = document.getElementById(containerId);
+      if (!books || books.length === 0) {
+        el.innerHTML = renderEmptyState(
+          "No matching books found",
+          "Try another search term or switch back to All Categories.",
+          "fa-book-open",
+          `<button type="button" class="btn btn-outline-custom btn-sm" onclick="resetHomeFilters()">Reset Filters</button>`
+        );
+        return;
+      }
+
+      const isAdmin = isAdminUser();
+      el.innerHTML = books.map(book => createBookCardHTML(book, {
+        isPurchased: userPurchasedIds.includes(book.id),
+        isAdmin
+      })).join("");
+    }
+
+    async function loadFeaturedBooks(search = "", category = "All") {
+      const grid = document.getElementById("booksGrid");
+      grid.innerHTML = renderLoadingState("Loading featured books...");
+
+      try {
+        let url = `/api/books?limit=8`;
+        if (search) url += `&search=${encodeURIComponent(search)}`;
+        if (category && category !== "All") url += `&category=${encodeURIComponent(category)}`;
+
+        const books = await apiFetch(url);
+        renderBooksInto("booksGrid", books);
+
+        if (!search && category === "All") {
+          document.getElementById("heroBookCount").textContent = Array.isArray(books) ? books.length : 0;
+        }
+      } catch (err) {
+        grid.innerHTML = `<div class="col-12"><div class="alert alert-danger text-center mb-0">Failed to load books: ${escapeHtml(err.message)}</div></div>`;
+      }
+    }
+
+    async function loadPopularAndLatest() {
+      const popGrid = document.getElementById("popularGrid");
+      const latestGrid = document.getElementById("latestGrid");
+      popGrid.innerHTML = renderLoadingState("Loading popular books...");
+      latestGrid.innerHTML = renderLoadingState("Loading latest arrivals...");
+
+      try {
+        const [popularBooks, latestBooks, allBooks] = await Promise.all([
+          apiFetch("/api/books?sort=popular&limit=4"),
+          apiFetch("/api/books?sort=latest&limit=4"),
+          apiFetch("/api/books")
+        ]);
+        renderBooksInto("popularGrid", popularBooks);
+        renderBooksInto("latestGrid", latestBooks);
+        document.getElementById("heroBookCount").textContent = Array.isArray(allBooks) ? allBooks.length : 0;
+      } catch (err) {
+        popGrid.innerHTML = `<div class="col-12"><div class="alert alert-warning text-center mb-0">Unable to load popular books right now.</div></div>`;
+        latestGrid.innerHTML = `<div class="col-12"><div class="alert alert-warning text-center mb-0">Unable to load latest arrivals right now.</div></div>`;
+      }
+    }
+
+    async function loadCategoriesShowcase() {
+      const chipsWrap = document.getElementById("categoryChips");
+      const cardsWrap = document.getElementById("browseCategoriesGrid");
+
+      try {
+        const [categories, allBooks] = await Promise.all([
+          fetchCategoriesList(),
+          apiFetch("/api/books")
+        ]);
+
+        // Merge live categories from books if any book uses a category not yet in categories table
+        const map = new Map();
+        categories.forEach(c => map.set(c.name.toLowerCase(), { name: c.name, count: Number(c.book_count || 0) }));
+        if (Array.isArray(allBooks)) {
+          allBooks.forEach(b => {
+            const name = (b.category || "General").trim();
+            const key = name.toLowerCase();
+            if (!map.has(key)) {
+              const count = allBooks.filter(x => (x.category || "General").trim().toLowerCase() === key).length;
+              map.set(key, { name, count });
+            }
+          });
+        }
+
+        const catList = Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
+        document.getElementById("heroCategoryCount").textContent = catList.length;
+
+        const chipHtml = [
+          `<button type="button" class="category-chip active" onclick="filterCategory('All', this)">All Categories</button>`,
+          ...catList.map(c => `<button type="button" class="category-chip" onclick="filterCategory(${JSON.stringify(c.name).replace(/"/g, '&quot;')}, this)">${escapeHtml(c.name)}</button>`)
+        ].join("");
+        chipsWrap.innerHTML = chipHtml;
+
+        if (catList.length === 0) {
+          cardsWrap.innerHTML = renderEmptyState("No categories found", "Categories added in the Admin Panel will appear here.", "fa-folder-open");
+          return;
+        }
+
+        cardsWrap.innerHTML = catList.map(c => `
+          <div class="col-6 col-md-4 col-lg-3">
+            <button type="button" class="category-browse-card" onclick="selectCategoryAndScroll(${JSON.stringify(c.name).replace(/"/g, '&quot;')})">
+              <div>
+                <div class="fw-bold text-dark">${escapeHtml(c.name)}</div>
+                <div class="small text-muted">${c.count} ${c.count === 1 ? "Book" : "Books"}</div>
+              </div>
+              <span class="stat-icon blue" style="width:40px;height:40px;font-size:1rem;">
+                <i class="fas fa-arrow-right" aria-hidden="true"></i>
+              </span>
+            </button>
+          </div>
+        `).join("");
+      } catch (err) {
+        cardsWrap.innerHTML = `<div class="col-12 text-center text-muted py-3">Could not load categories.</div>`;
+      }
+    }
+
+    function filterCategory(cat, btn) {
+      activeCategory = cat;
+      document.querySelectorAll("#categoryChips .category-chip").forEach(c => c.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const searchVal = document.getElementById("landingSearch").value;
+      loadFeaturedBooks(searchVal, activeCategory);
+    }
+
+    function selectCategoryAndScroll(cat) {
+      const chips = [...document.querySelectorAll("#categoryChips .category-chip")];
+      const match = chips.find(btn => btn.textContent.trim() === cat);
+      filterCategory(cat, match || chips[0]);
+      document.getElementById("catalogSection").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function resetHomeFilters() {
+      document.getElementById("landingSearch").value = "";
+      const allBtn = document.querySelector("#categoryChips .category-chip");
+      filterCategory("All", allBtn);
+    }
+
+    function triggerSearch() {
+      const searchVal = document.getElementById("landingSearch").value;
+      loadFeaturedBooks(searchVal, activeCategory);
+    }
+
+    function handleSearch(e) {
+      if (e.key === "Enter") {
+        clearTimeout(landingSearchTimer);
+        triggerSearch();
+        return;
+      }
+      clearTimeout(landingSearchTimer);
+      landingSearchTimer = setTimeout(triggerSearch, 300);
+    }
+
+    function adaptCtaForRole() {
+      const user = getUser();
+      if (!user) return;
+      const secondary = document.getElementById("heroSecondaryCta");
+      const ctaHeading = document.getElementById("ctaHeading");
+      const ctaSubtext = document.getElementById("ctaSubtext");
+      const ctaActions = document.getElementById("ctaActions");
+
+      if (isAdminUser(user)) {
+        if (secondary) {
+          secondary.href = "admin.html";
+          secondary.innerHTML = `<i class="fas fa-user-shield" aria-hidden="true"></i> Open Admin Panel`;
+        }
+        ctaHeading.textContent = "Manage Inventory, Users &amp; PDFs";
+        ctaSubtext.textContent = "Head to the Admin Control Panel to add books, review orders, and manage categories.";
+        ctaActions.innerHTML = `<a href="admin.html" class="btn btn-primary-custom btn-lg px-4"><i class="fas fa-user-shield" aria-hidden="true"></i> Admin Dashboard</a>`;
+      } else {
+        if (secondary) {
+          secondary.href = "profile.html";
+          secondary.innerHTML = `<i class="fas fa-book" aria-hidden="true"></i> My Library`;
+        }
+        ctaHeading.textContent = `Ready for Your Next Read, ${escapeHtml(user.name)}?`;
+        ctaSubtext.textContent = "Visit your User Dashboard to explore new titles or jump back into your purchased PDFs.";
+        ctaActions.innerHTML = `<a href="dashboard.html" class="btn btn-primary-custom btn-lg px-4"><i class="fas fa-compass" aria-hidden="true"></i> Go to Dashboard</a>`;
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      adaptCtaForRole();
+      await loadUserOwnership();
+      await Promise.all([
+        loadFeaturedBooks(),
+        loadPopularAndLatest(),
+        loadCategoriesShowcase()
+      ]);
+    });
+  </script>
+</body>
+</html>
